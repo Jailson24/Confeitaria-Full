@@ -20,10 +20,19 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
                     colors: {
-                        brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a' },
-                        accent: { 500: '#d97706', 600: '#b45309' }
+                        brand: {
+                            50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 500: '#3b82f6',
+                            600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a',
+                        },
+                        accent: {
+                            500: '#d97706',
+                            600: '#b45309',
+                        }
                     }
                 }
             }
@@ -32,11 +41,13 @@
 
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
+        
         .alert-low-stock { background-color: #fff1f2 !important; border: 2px solid #ef4444 !important; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.15) !important; }
         .alert-low-stock span.estoque-numero, .alert-low-stock input { color: #b91c1c !important; font-weight: 900 !important; }
         .alert-low-stock .bg-brand-50 { background-color: #fef2f2 !important; border-color: #fca5a5 !important; }
         .alert-low-stock .text-brand-800 { color: #991b1b !important; }
         .alert-low-stock .bg-brand-600 { background-color: #dc2626 !important; }
+        
         .alert-parado { background-color: #fff7ed !important; border-color: #fdba74 !important; }
         .is-draft { border: 2px dashed #2563eb !important; background-color: #eff6ff !important; }
         input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -44,12 +55,15 @@
         @keyframes slideInDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         .toast-enter { animation: slideInDown 0.3s ease-out forwards; }
         .tab-active { color: #1e3a8a !important; border-top: 2px solid #1e3a8a; }
+        
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
         .custom-scrollbar::-webkit-scrollbar { width: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
         .bg-banner-estoque { background-image: url('https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&q=80&w=1000'); }
         .bg-banner-clientes { background-image: url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&q=80&w=1000'); }
         .bg-banner-receitas { background-image: url('https://images.unsplash.com/photo-1621236378699-8597faa6aa1c?auto=format&fit=crop&q=80&w=1000'); }
@@ -89,22 +103,26 @@
                     <i class="fas fa-sign-in-alt"></i> Entrar no Sistema
                 </button>
                 <button onclick="window.criarConta()" id="btn-cadastro" class="w-full bg-slate-100 text-slate-600 font-bold py-3 rounded-xl active:scale-95 transition">
-                    Criar Nova Conta
+                    Criar Conta (15 dias Grátis)
                 </button>
             </div>
             <p id="login-erro" class="text-xs text-red-500 text-center mt-4 font-bold hidden-screen"></p>
         </div>
     </div>
 
+    <!-- Paywall -->
     <div id="screen-paywall" class="fixed inset-0 bg-brand-900 z-[998] flex flex-col items-center justify-center p-6 hidden-screen text-white">
         <div class="w-full max-w-sm bg-white/10 backdrop-blur-md p-8 rounded-3xl shadow-2xl border border-white/20 text-center">
             <i class="fas fa-crown text-5xl text-accent-500 mb-4"></i>
-            <h1 class="text-2xl font-serif font-bold mb-2">Assinatura Inativa</h1>
-            <p class="text-sm text-brand-100 mb-8">O seu acesso expirou ou não foi ativado. Assine agora para liberar o sistema completo.</p>
+            <h1 class="text-2xl font-serif font-bold mb-2">Assinatura Expirada</h1>
+            <p class="text-sm text-brand-100 mb-8">O seu período de acesso terminou. Assine agora para continuar gerenciando sua confeitaria sem perder os seus dados.</p>
+            
             <button id="btn-assinar" onclick="window.assinarPlano()" class="w-full bg-accent-500 hover:bg-accent-600 text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition flex justify-center items-center gap-2 text-lg mb-4">
                 <i class="fas fa-credit-card"></i> Assinar Plano Mensal (R$ 49,00)
             </button>
-            <button onclick="window.sairApp()" class="text-sm font-bold text-brand-200 hover:text-white underline">Sair da conta</button>
+            <button onclick="window.sairApp()" class="text-sm font-bold text-brand-200 hover:text-white underline">
+                Sair da conta
+            </button>
         </div>
     </div>
 
@@ -130,6 +148,7 @@
 
         <div id="tela-categorias" class="max-w-4xl mx-auto">
             <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8" id="grid-categorias"></div>
+
             <h3 class="text-xl font-serif font-bold text-brand-900 mb-4 ml-2 mt-4 flex items-center gap-2"><i class="fas fa-magic text-accent-500 text-sm"></i> Inteligência de Estoque</h3>
             <div id="cards-estoque-inteligente" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8"></div>
         </div>
@@ -151,23 +170,27 @@
         </div>
     </div>
 
-    <!-- FICHAS TÉCNICAS -->
+    <!-- ECRÃ RECEITAS -->
     <div id="screen-receitas" class="max-w-4xl mx-auto hidden-screen">
         <div class="h-40 bg-banner-receitas bg-cover bg-center rounded-3xl mb-6 shadow-md relative overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-t from-brand-900/90 to-brand-900/20 flex flex-col justify-end p-6">
                 <h1 class="text-3xl font-serif font-bold text-white mb-1">Fichas Técnicas</h1>
                 <p class="text-brand-100 text-sm opacity-90">Calcule o custo exato de cada receita</p>
             </div>
-            <button onclick="window.abrirModalNovaReceita()" class="absolute top-4 right-4 bg-accent-500 text-white px-4 py-2 rounded-xl flex items-center justify-center text-sm font-bold shadow-lg active:scale-95 border border-accent-600"><i class="fas fa-plus mr-2"></i> Nova Ficha</button>
+            <button onclick="window.abrirModalNovaReceita()" class="absolute top-4 right-4 bg-accent-500 text-white px-4 py-2 rounded-xl flex items-center justify-center text-sm font-bold shadow-lg active:scale-95 border border-accent-600">
+                <i class="fas fa-plus mr-2"></i> Nova Ficha
+            </button>
         </div>
+
         <div id="lista-receitas" class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8"></div>
         <div id="msg-vazia-receitas" class="text-center py-16 bg-white rounded-3xl border border-slate-100 shadow-sm hidden-screen">
             <i class="fas fa-receipt text-4xl text-slate-200 mb-3"></i>
             <h3 class="text-lg font-serif font-bold text-slate-400">Nenhuma ficha técnica criada</h3>
+            <p class="text-sm text-slate-400 mt-2">Crie fichas para saber seu custo exato de produção.</p>
         </div>
     </div>
 
-    <!-- CLIENTES -->
+    <!-- ECRÃ CLIENTES -->
     <div id="screen-clientes" class="max-w-4xl mx-auto hidden-screen">
         <div class="h-32 bg-banner-clientes bg-cover bg-center rounded-3xl mb-6 shadow-md relative overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-t from-brand-900/90 to-brand-900/20 flex items-end justify-between p-6">
@@ -182,7 +205,7 @@
         <div id="msg-vazia-clientes" class="text-center py-12 hidden-screen"><p class="text-slate-400">Nenhum cliente cadastrado.</p></div>
     </div>
 
-    <!-- VENDAS (CAIXA) -->
+    <!-- ECRÃ VENDAS (CAIXA) -->
     <div id="screen-vendas" class="max-w-4xl mx-auto hidden-screen">
         <div class="h-40 bg-banner-financeiro bg-cover bg-center rounded-3xl mb-6 shadow-md relative overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-t from-brand-900/90 to-brand-900/20 flex flex-col justify-end p-6">
@@ -245,7 +268,7 @@
         <div id="msg-vazia-vendas" class="text-center py-10 bg-white rounded-3xl border border-slate-100 shadow-sm hidden-screen"><p class="text-slate-400 font-serif">Nenhuma venda registrada.</p></div>
     </div>
 
-    <!-- DESPESAS -->
+    <!-- ECRÃ DESPESAS -->
     <div id="screen-despesas" class="max-w-4xl mx-auto hidden-screen">
         <div class="h-40 bg-banner-despesas bg-cover bg-center rounded-3xl mb-6 shadow-md relative overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-t from-brand-900/90 to-brand-900/20 flex flex-col justify-end p-6">
@@ -294,7 +317,7 @@
         <div id="msg-vazia-despesas" class="text-center py-10 bg-white rounded-3xl border border-slate-100 shadow-sm hidden-screen"><p class="text-slate-400 font-serif">Nenhuma despesa registrada este mês.</p></div>
     </div>
 
-    <!-- GRÁFICOS -->
+    <!-- ECRÃ GRÁFICOS -->
     <div id="screen-graficos" class="max-w-4xl mx-auto hidden-screen">
         <div class="flex items-center justify-between mb-6 bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
             <div><h1 class="text-3xl font-serif font-bold text-brand-900">Desempenho</h1><p class="text-sm text-slate-500">Métricas da sua confeitaria</p></div>
@@ -795,17 +818,32 @@
                 document.getElementById('screen-login').classList.add('hidden-screen');
                 try {
                     const userSnap = await getDoc(doc(db, "usuarios", user.uid));
-                    if (userSnap.exists() && userSnap.data().status_pagamento === "ativo") {
-                        document.getElementById('screen-paywall').classList.add('hidden-screen');
-                        document.getElementById('nav-inferior').classList.remove('hidden-screen');
-                        document.getElementById('screen-estoque').classList.remove('hidden-screen');
+                    if (userSnap.exists()) {
+                        const d = userSnap.data();
+                        let liberado = false;
                         
-                        if(typeof window.carregarDadosIniciais === 'function') await window.carregarDadosIniciais();
-                        if(typeof window.navegarApp === 'function') window.navegarApp('estoque');
-                    } else {
-                        document.getElementById('nav-inferior').classList.add('hidden-screen');
-                        hideAllScreens();
-                        document.getElementById('screen-paywall').classList.remove('hidden-screen');
+                        if (d.status_pagamento === "ativo" && d.data_vencimento) {
+                            if (new Date(d.data_vencimento) >= new Date()) {
+                                liberado = true;
+                            } else {
+                                await setDoc(doc(db, "usuarios", user.uid), { status_pagamento: "inativo" }, { merge: true });
+                            }
+                        } else if (d.status_pagamento === "ativo" && !d.data_vencimento) {
+                            liberado = true;
+                        }
+                        
+                        if (liberado) {
+                            document.getElementById('screen-paywall').classList.add('hidden-screen');
+                            document.getElementById('nav-inferior').classList.remove('hidden-screen');
+                            document.getElementById('screen-estoque').classList.remove('hidden-screen');
+                            
+                            if(typeof window.carregarDadosIniciais === 'function') await window.carregarDadosIniciais();
+                            if(typeof window.navegarApp === 'function') window.navegarApp('estoque');
+                        } else {
+                            document.getElementById('nav-inferior').classList.add('hidden-screen');
+                            hideAllScreens();
+                            document.getElementById('screen-paywall').classList.remove('hidden-screen');
+                        }
                     }
                 } catch(e) { console.error(e); }
             } else {
@@ -843,7 +881,15 @@
             }
             try {
                 const cred = await createUserWithEmailAndPassword(auth, e, s);
-                await setDoc(doc(db, "usuarios", cred.user.uid), { email: e, status_pagamento: "inativo", data_criacao: new Date().toISOString() });
+                const trial = new Date(); 
+                trial.setDate(trial.getDate() + 15); // REGRA DOS 15 DIAS GRÁTIS
+                
+                await setDoc(doc(db, "usuarios", cred.user.uid), { 
+                    email: e, 
+                    status_pagamento: "ativo", 
+                    data_vencimento: trial.toISOString(), 
+                    data_criacao: new Date().toISOString() 
+                });
                 erro.classList.add('hidden-screen');
             } catch(err) { 
                 erro.style.color = '#ef4444';
@@ -857,12 +903,18 @@
             const e = document.getElementById('login-email').value;
             const erro = document.getElementById('login-erro');
             if (!e) {
-                erro.style.color = '#ef4444'; erro.textContent = "Digite o e-mail no campo acima para recuperar a senha."; erro.classList.remove('hidden-screen'); return;
+                erro.style.color = '#ef4444'; 
+                erro.textContent = "Digite o e-mail no campo acima para recuperar a senha."; 
+                erro.classList.remove('hidden-screen'); 
+                return;
             }
             try {
-                erro.style.color = '#3b82f6'; erro.textContent = "Enviando e-mail..."; erro.classList.remove('hidden-screen');
+                erro.style.color = '#3b82f6'; 
+                erro.textContent = "Enviando e-mail..."; 
+                erro.classList.remove('hidden-screen');
                 await sendPasswordResetEmail(auth, e);
-                erro.style.color = '#10b981'; erro.textContent = "E-mail enviado com sucesso!";
+                erro.style.color = '#10b981'; 
+                erro.textContent = "E-mail enviado com sucesso!";
             } catch (err) {
                 erro.style.color = '#ef4444';
                 if (err.code === 'auth/user-not-found') erro.textContent = "Não existe conta com este e-mail.";
@@ -886,14 +938,14 @@
         };
 
         window.sairApp = () => {
-            // Limpa a memória do navegador para o próximo utilizador não ver os dados!
-            window.dbProdutos = []; window.dbCategorias = []; window.dbClientes = []; window.dbVendas = [];
-            window.dbParcelas = []; window.dbDespesas = []; window.dbReceitas = []; window.carrinho = [];
+            // Limpa dados locais antes de sair
+            localStorage.removeItem('confeitaria_data_' + window.usuarioAtual);
+            window.dbProdutos = []; window.dbVendas = []; window.dbClientes = [];
             signOut(auth).then(() => window.location.reload());
         };
     </script>
 
-    <!-- SCRIPT DE FUNCIONALIDADES E LÓGICA DO NEGÓCIO -->
+    <!-- Scripts de Lógica de Negócio (100% Expandidos e Funcionais) -->
     <script>
         window.dbProdutos = [];
         window.dbCategorias = [];
@@ -916,9 +968,9 @@
         window.compraAtualEstorno = null;
         window.currentCat = '';
 
-        // FUNÇÃO DE ISOLAMENTO DE CACHE POR USUÁRIO (O SEGREDO PARA NÃO VAZAR DADOS)
         const getLocalKey = () => 'confeitaria_data_' + (window.usuarioAtual || 'anon');
 
+        // REGRA DE BAIXA AUTOMÁTICA DE CARTÃO NO VENCIMENTO
         window.processarBaixasAutomaticas = function() {
             let alterado = false;
             const hoje = new Date();
@@ -937,7 +989,6 @@
 
         window.carregarDadosIniciais = async function() {
             try {
-                // LIMPEZA OBRIGATÓRIA DA MEMÓRIA
                 window.dbProdutos = []; window.dbCategorias = []; window.dbClientes = []; window.dbVendas = [];
                 window.dbParcelas = []; window.dbDespesas = []; window.dbReceitas = []; window.carrinho = [];
 
@@ -954,7 +1005,6 @@
                     window.dbCategorias = cloudData.categorias || [];
                     localStorage.setItem(getLocalKey(), JSON.stringify(cloudData));
                 } else {
-                    // Pega o cache isolado deste exato usuário
                     const dadosStr = localStorage.getItem(getLocalKey());
                     if(dadosStr) {
                         const dados = JSON.parse(dadosStr);
@@ -1013,6 +1063,7 @@
             btn.onclick = () => { cb(); document.getElementById('modal-confirmacao').classList.add('hidden-screen'); }; 
             document.getElementById('modal-confirmacao').classList.remove('hidden-screen');
         };
+        
         window.fecharModalConfirm = function() { document.getElementById('modal-confirmacao').classList.add('hidden-screen'); };
 
         window.analisarEstoqueInteligente = function() {
@@ -1259,7 +1310,11 @@
             });
         };
 
-        window.adicionarProduto = function() { window.dbProdutos.push({ id: window.guid(), categoria: window.currentCat, nome: '', estoque: '0', custo: '', margem: '', desconto: '0', dataCadastro: new Date().toISOString(), isDraft: true }); window.renderProdutos(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        window.adicionarProduto = function() { 
+            window.dbProdutos.push({ id: window.guid(), categoria: window.currentCat, nome: '', estoque: '0', custo: '', margem: '', desconto: '0', dataCadastro: new Date().toISOString(), isDraft: true }); 
+            window.renderProdutos(); 
+            window.scrollTo({ top: 0, behavior: 'smooth' }); 
+        };
         
         window.importarFicha = function(prodId, importValue) {
             const prodIdx = window.dbProdutos.findIndex(p => p.id === prodId);
@@ -1337,7 +1392,15 @@
                 }, 'brand');
             } 
         };
-        window.deleteProd = function(id) { window.openModalConfirm("Excluir Produto?", "Remover permanentemente este item?", () => { window.dbProdutos = window.dbProdutos.filter(p => p.id !== id); window.saveDB(); window.renderProdutos(); window.showToast("Produto Excluído."); }); };
+        
+        window.deleteProd = function(id) { 
+            window.openModalConfirm("Excluir Produto?", "Remover permanentemente este item?", () => { 
+                window.dbProdutos = window.dbProdutos.filter(p => p.id !== id); 
+                window.saveDB(); 
+                window.renderProdutos(); 
+                window.showToast("Produto Excluído."); 
+            }); 
+        };
 
         // ================== FICHAS TÉCNICAS ==================
         window.renderFichasTecnicas = function() {
@@ -1423,7 +1486,14 @@
             window.saveDB(); window.fecharModalFicha(); window.renderFichasTecnicas(); window.showToast("Ficha Técnica Salva! 📋");
         };
 
-        window.excluirFicha = function(id) { window.openModalConfirm("Excluir Ficha?", "Tem certeza que deseja apagar essa receita?", () => { window.dbReceitas = window.dbReceitas.filter(r => r.id !== id); window.saveDB(); window.renderFichasTecnicas(); window.showToast("Ficha excluída."); }); };
+        window.excluirFicha = function(id) { 
+            window.openModalConfirm("Excluir Ficha?", "Tem certeza que deseja apagar essa receita?", () => { 
+                window.dbReceitas = window.dbReceitas.filter(r => r.id !== id); 
+                window.saveDB(); 
+                window.renderFichasTecnicas(); 
+                window.showToast("Ficha excluída."); 
+            }); 
+        };
 
         // ================== CARRINHO E CHECKOUT ==================
 
@@ -1589,10 +1659,13 @@
             window.atualizarBadgeCarrinho(); 
             document.getElementById('modal-checkout-pgto').classList.add('hidden-screen'); 
             
+            // ATUALIZAÇÃO IMEDIATA DA VITRINE
             window.renderInteligenciaEstoque();
             if(!document.getElementById('tela-produtos').classList.contains('hidden-screen')){
                 window.renderProdutos();
             }
+            window.renderRelatorios();
+            
             window.showToast("Venda Registrada! 🧾");
         };
 
@@ -1736,6 +1809,7 @@
                 </div>`;
             });
         };
+        
         window.salvarNovoCliente = function() { 
             const n = document.getElementById('cli-nome').value; 
             const tel = document.getElementById('cli-tel').value; 
@@ -1749,6 +1823,7 @@
             window.renderClientes(); 
             window.showToast("Cliente Salvo!"); 
         };
+        
         window.abrirModalCliente = function() { 
             document.getElementById('cli-nome').value = ''; 
             document.getElementById('cli-tel').value = ''; 
@@ -1865,7 +1940,12 @@
             document.getElementById('modal-gerenciar-parcelas').classList.add('hidden-screen'); 
         };
         
-        window.verificarAlertasVencimento = function() { const hoje = new Date(); const ps = window.dbParcelas.filter(p => p.status === 'pendente' && (new Date(p.vencimento) - hoje) / 86400000 <= 3); document.getElementById('badge-alertas').textContent = ps.length; document.getElementById('badge-alertas').classList.toggle('hidden-screen', ps.length === 0); };
+        window.verificarAlertasVencimento = function() { 
+            const hoje = new Date(); 
+            const ps = window.dbParcelas.filter(p => p.status === 'pendente' && (new Date(p.vencimento) - hoje) / 86400000 <= 3); 
+            document.getElementById('badge-alertas').textContent = ps.length; 
+            document.getElementById('badge-alertas').classList.toggle('hidden-screen', ps.length === 0); 
+        };
         
         window.abrirResumoEstoque = function() { 
             const { totalValorEstoque } = window.analisarEstoqueInteligente(); 
@@ -1878,7 +1958,6 @@
             document.getElementById('modal-resumo-estoque').classList.remove('hidden-screen'); 
         };
 
-        // ================== MÓDULO DESPESAS ==================
         window.renderDespesas = function() {
             const hoje = new Date();
             const desp = window.dbDespesas.filter(d => new Date(d.data).getMonth() === hoje.getMonth() && new Date(d.data).getFullYear() === hoje.getFullYear());
@@ -1938,7 +2017,14 @@
             window.showToast("Despesa registrada no caixa!");
         };
 
-        window.excluirDespesa = function(id) { window.openModalConfirm("Apagar Despesa?", "Tem certeza que deseja remover esta despesa do balanço?", () => { window.dbDespesas = window.dbDespesas.filter(x => x.id !== id); window.saveDB(); window.renderDespesas(); window.showToast("Despesa removida! 🗑️"); }, 'red'); };
+        window.excluirDespesa = function(id) { 
+            window.openModalConfirm("Apagar Despesa?", "Tem certeza que deseja remover esta despesa do balanço?", () => { 
+                window.dbDespesas = window.dbDespesas.filter(x => x.id !== id); 
+                window.saveDB(); 
+                window.renderDespesas(); 
+                window.showToast("Despesa removida! 🗑️"); 
+            }, 'red'); 
+        };
 
         window.navegarApp = function(screen) {
             ['screen-estoque', 'screen-receitas', 'screen-clientes', 'screen-vendas', 'screen-despesas', 'screen-graficos'].forEach(s => document.getElementById(s).classList.add('hidden-screen'));
