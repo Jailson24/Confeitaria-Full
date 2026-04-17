@@ -237,7 +237,7 @@
             </div>
             <div class="bg-brand-900 p-5 rounded-3xl shadow-lg border border-brand-700 relative overflow-hidden">
                 <i class="fas fa-gem absolute -right-4 -bottom-4 text-7xl text-white/5"></i>
-                <p class="text-[10px] font-bold text-brand-200 uppercase tracking-widest mb-1 relative z-10">Lucro Bruto (Gerado)</p>
+                <p class="text-[10px] font-bold text-brand-200 uppercase tracking-widest mb-1 relative z-10">Lucro Real (Gerado)</p>
                 <p id="resumo-lucro-real" class="text-2xl font-black text-white relative z-10">R$ 0,00</p>
             </div>
         </div>
@@ -285,7 +285,7 @@
                     <p id="despesas-lucro-bruto" class="text-xl font-bold text-slate-700">R$ 0,00</p>
                 </div>
                 <div class="text-right">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Despesas Fixas (Mês)</p>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Despesas (Mês)</p>
                     <p id="despesas-total" class="text-xl font-bold text-red-500">R$ 0,00</p>
                 </div>
             </div>
@@ -304,7 +304,7 @@
         <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm mb-8">
             <h3 class="text-sm font-bold text-slate-800 mb-3">Registrar Gasto Extra ou Fixo</h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <input type="text" id="add-desp-desc" placeholder="Ex: Energia, Gás, Aluguel, Insumos..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none text-sm font-bold text-slate-700 sm:col-span-2">
+                <input type="text" id="add-desp-desc" placeholder="Ex: Energia, Gás, Aluguel, Extra..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none text-sm font-bold text-slate-700 sm:col-span-2">
                 <div class="flex gap-2">
                     <input type="number" id="add-desp-valor" step="0.01" placeholder="Valor (R$)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none text-sm font-bold text-slate-700">
                     <button type="button" onclick="window.salvarNovaDespesa()" class="w-14 bg-red-500 hover:bg-red-600 text-white rounded-xl shadow-md flex items-center justify-center active:scale-95 transition"><i class="fas fa-plus"></i></button>
@@ -471,9 +471,13 @@
             </div>
             <div id="lista-carrinho" class="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-4 mb-4 pr-2"></div>
             <div class="border-t border-slate-100 pt-4 shrink-0">
-                <div class="flex justify-between items-end mb-5">
+                <div class="flex justify-between items-end mb-1">
                     <span class="text-slate-500 font-bold uppercase text-[10px] tracking-widest">Total a Pagar</span>
                     <span id="carrinho-total" class="text-3xl font-black text-brand-800">R$ 0,00</span>
+                </div>
+                <div class="flex justify-between items-center mb-5">
+                    <span class="text-brand-500 font-bold uppercase text-[9px] tracking-widest">Margem de Contribuição</span>
+                    <span id="carrinho-mc" class="text-sm font-bold text-brand-600">R$ 0,00</span>
                 </div>
                 <div class="flex gap-2">
                     <button type="button" onclick="window.iniciarCheckout()" class="flex-1 bg-accent-600 text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 text-sm flex items-center justify-center gap-2">
@@ -495,9 +499,9 @@
                         <span class="text-sm text-brand-700 font-bold">Total do Pedido:</span>
                         <span class="text-2xl font-black text-brand-800" id="checkout-total-pgto">R$ 0,00</span>
                     </div>
-                    <div class="flex justify-between items-center border-t border-brand-100 pt-2 mt-1">
-                        <span class="text-[10px] text-emerald-600 font-bold uppercase tracking-widest">Lucro Líquido desta Venda:</span>
-                        <span class="text-sm font-black text-emerald-600" id="checkout-lucro-pgto">R$ 0,00</span>
+                    <div class="flex justify-between items-center border-t border-brand-200/50 pt-1 mt-1">
+                        <span class="text-[10px] text-brand-600 font-bold uppercase tracking-widest">Margem de Contrib. Total:</span>
+                        <span class="text-sm font-bold text-brand-600" id="checkout-mc-pgto">R$ 0,00</span>
                     </div>
                 </div>
                 
@@ -608,7 +612,7 @@
         </div>
     </div>
 
-    <!-- MODAIS RESTANTES (Alerta, Cliente, etc) -->
+    <!-- MODAIS RESTANTES -->
     <div id="modal-confirmacao" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[9999] flex items-center justify-center hidden-screen p-4">
         <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl">
             <div id="modal-confirm-icon" class="w-14 h-14 bg-red-100 text-red-500 rounded-full flex items-center justify-center text-2xl mx-auto mb-4"><i class="fas fa-exclamation-triangle"></i></div>
@@ -888,7 +892,7 @@
             try {
                 const cred = await createUserWithEmailAndPassword(auth, e, s);
                 const trial = new Date(); 
-                trial.setDate(trial.getDate() + 15); // REGRA DOS 15 DIAS GRÁTIS
+                trial.setDate(trial.getDate() + 15);
                 
                 await setDoc(doc(db, "usuarios", cred.user.uid), { 
                     email: e, 
@@ -944,14 +948,13 @@
         };
 
         window.sairApp = () => {
-            // Limpa dados locais antes de sair
             localStorage.removeItem('confeitaria_data_' + window.usuarioAtual);
             window.dbProdutos = []; window.dbVendas = []; window.dbClientes = [];
             signOut(auth).then(() => window.location.reload());
         };
     </script>
 
-    <!-- Scripts de Lógica de Negócio (100% Expandidos e Funcionais) -->
+    <!-- SCRIPT DE FUNCIONALIDADES E LÓGICA DO NEGÓCIO -->
     <script>
         window.dbProdutos = [];
         window.dbCategorias = [];
@@ -976,7 +979,51 @@
 
         const getLocalKey = () => 'confeitaria_data_' + (window.usuarioAtual || 'anon');
 
-        // REGRA DE BAIXA AUTOMÁTICA DE CARTÃO NO VENCIMENTO
+        // ================= PRECIFICAÇÃO MATEMÁTICA REAL =================
+        // Baseado na planilha do cliente: O desconto empurra o valor cheio para cima.
+        window.calcularPricing = function(p) {
+            const custoBase = parseFloat(p.custo) || 0;
+            const custoVar = parseFloat(p.custoVariavel) || 0;
+            const taxasVar = parseFloat(p.taxasVariaveis) || 0; 
+            const margem = parseFloat(p.margem) || 0; 
+
+            // Custo Total = Custo Base + Custo Variável + (Custo Base * Taxas Variáveis)
+            const valorTaxas = custoBase * (taxasVar / 100);
+            const custoTotal = custoBase + custoVar + valorTaxas;
+            
+            let markup = 0;
+            let valorSugerido = custoTotal;
+
+            // Preço Sugerido Pela Planilha = Custo Total / (1 - Margem/100)
+            const taxaMargem = margem / 100;
+            if (taxaMargem > 0 && taxaMargem < 1) {
+                valorSugerido = custoTotal / (1 - taxaMargem);
+                markup = valorSugerido / (custoTotal || 1); 
+            } else if (taxaMargem >= 1) {
+                valorSugerido = custoTotal * 2;
+                markup = 2;
+            } else {
+                markup = 1;
+            }
+
+            // Valor de Venda Final (Manual do usuário)
+            let precoFinal = parseFloat(p.precoFinal);
+            if (isNaN(precoFinal) || precoFinal <= 0) {
+                precoFinal = valorSugerido; // Se estiver em branco, usa o sugerido
+            }
+
+            // Matemática Inversa para o Desconto de Vitrine (Não perde o Valor Final)
+            let desconto = parseFloat(p.desconto) || 0;
+            let precoCheio = precoFinal; // Preço padrão
+            
+            if (desconto > 0 && desconto < 100) {
+                // Sobe o Preço Cheio para que, ao aplicar o desconto, chegue no Valor Final
+                precoCheio = precoFinal / (1 - (desconto / 100));
+            }
+
+            return { custoTotal, markup, valorSugerido, precoFinal, precoCheio, desconto };
+        };
+
         window.processarBaixasAutomaticas = function() {
             let alterado = false;
             const hoje = new Date();
@@ -1076,13 +1123,8 @@
             let totalValorEstoque = 0;
             window.dbProdutos.forEach(p => {
                 let estoqueAtual = parseInt(p.estoque) || 0; 
-                let custoFixo = parseFloat(p.custo) || 0; 
-                let margem = parseFloat(p.margem) || 0; 
-                
-                // O valor garantido (base) do produto
-                let pFinal = custoFixo * (1 + (margem / 100));
-                
-                if (estoqueAtual > 0) totalValorEstoque += (pFinal * estoqueAtual);
+                let pricing = window.calcularPricing(p);
+                if (estoqueAtual > 0) totalValorEstoque += (pricing.precoFinal * estoqueAtual);
             });
             return { totalValorEstoque };
         };
@@ -1219,90 +1261,7 @@
             }, 'red');
         };
 
-        // CÁLCULO PROFISSIONAL DE PRECIFICAÇÃO AO VIVO (PREÇO FIXADO PELA MARGEM)
-        window.recalcularCardProduto = function(id) {
-            const p = window.dbProdutos.find(x => x.id === id);
-            if (!p) return;
-
-            const custoFixo = parseFloat(p.custo) || 0; 
-            const despPerc = parseFloat(p.custosVariaveis) || 0; // Despesa extraída do valor da venda
-            const margemFormacao = parseFloat(p.margem) || 0; // O que vc coloca EM CIMA do custo para formar o preço
-            const descPerc = parseFloat(p.desconto) || 0;
-
-            // 1. PREÇO DE VITRINE E DESCONTO (LÓGICA "PARA CIMA")
-            // O valor que você QUER receber (Target) é fixado pela Margem:
-            const valorAlvo = custoFixo * (1 + (margemFormacao / 100));
-            
-            // O Preço da Vitrine (Valor Cheio) é inflado para absorver o desconto exato
-            const divisorDesconto = Math.max(0.01, 1 - (descPerc / 100));
-            const pVitrine = descPerc > 0 ? (valorAlvo / divisorDesconto) : valorAlvo;
-            
-            // O Valor Com Desconto é exatamente o valor alvo que você definiu
-            const pFinal = valorAlvo;
-
-            // 2. DESPESA COME O SEU LUCRO (Cálculo sobre o preço que o cliente DE FATO paga)
-            const valorDespesasReaisCheio = pVitrine * (despPerc / 100);
-            const custoTotalOperacaoCheio = custoFixo + valorDespesasReaisCheio;
-            const lucroCheio = pVitrine - custoTotalOperacaoCheio;
-
-            const valorDespesasReais = pFinal * (despPerc / 100);
-            const custoTotalOperacao = custoFixo + valorDespesasReais;
-            
-            // 3. LUCRO LÍQUIDO REAL
-            // Se a despesa subir, o custo total da operação sobe, e o lucro cai na hora!
-            const lucro = pFinal - custoTotalOperacao;
-            
-            // 4. MARKUP
-            const markup = custoFixo > 0 ? (pFinal / custoFixo) : 0;
-            const precoSugerido = custoFixo * 3; // Referência da gastronomia clássica (Custo x3)
-
-            const elVitrine = document.getElementById(`vitrine-${id}`);
-            const elFinal = document.getElementById(`final-${id}`);
-            if(elVitrine) elVitrine.textContent = window.fmtMoeda(pVitrine);
-            if(elFinal) elFinal.textContent = window.fmtMoeda(pFinal);
-
-            const elLucro = document.getElementById(`lucro-${id}`);
-            const elLucroCheio = document.getElementById(`lucro-cheio-${id}`);
-            const elSugerido = document.getElementById(`sugerido-${id}`);
-            
-            if(elLucro) {
-                elLucro.textContent = window.fmtMoeda(lucro);
-                // Se estiver tomando prejuízo, fica vermelho
-                if (lucro < 0) {
-                    elLucro.classList.remove('text-emerald-600');
-                    elLucro.classList.add('text-red-600');
-                } else {
-                    elLucro.classList.add('text-emerald-600');
-                    elLucro.classList.remove('text-red-600');
-                }
-            }
-            if(elLucroCheio) {
-                elLucroCheio.textContent = window.fmtMoeda(lucroCheio);
-                if (lucroCheio < 0) {
-                    elLucroCheio.classList.remove('text-emerald-500');
-                    elLucroCheio.classList.add('text-red-500');
-                } else {
-                    elLucroCheio.classList.add('text-emerald-500');
-                    elLucroCheio.classList.remove('text-red-500');
-                }
-            }
-            if(elSugerido) elSugerido.textContent = window.fmtMoeda(precoSugerido);
-
-            const elMarkup = document.getElementById(`markup-${id}`);
-            if(elMarkup) {
-                elMarkup.textContent = markup.toFixed(2) + 'x';
-                elMarkup.className = "px-3 py-1 rounded-lg text-sm font-black border transition-colors ";
-                
-                if (markup >= 3) {
-                    elMarkup.classList.add('bg-emerald-100', 'text-emerald-700', 'border-emerald-200');
-                } else if (markup >= 2) {
-                    elMarkup.classList.add('bg-yellow-100', 'text-yellow-700', 'border-yellow-200');
-                } else {
-                    elMarkup.classList.add('bg-red-100', 'text-red-700', 'border-red-200');
-                }
-            }
-        };
-
+        // ================= RENDERIZAR VITRINE E TABELA DE PRECIFICAÇÃO =================
         window.renderProdutos = function() {
             const list = document.getElementById('listaProdutos'); list.innerHTML = '';
             const filtered = window.dbProdutos.filter(p => p.categoria === window.currentCat);
@@ -1318,44 +1277,9 @@
             const limiteHoras = 48 * 60 * 60 * 1000;
 
             filtered.slice().reverse().forEach(p => {
-                const custoFixo = parseFloat(p.custo) || 0;
-                const despPerc = parseFloat(p.custosVariaveis) || 0;
-                const margemFormacao = parseFloat(p.margem) || 0;
-                const descPerc = parseFloat(p.desconto) || 0;
-                
-                const valorAlvo = custoFixo * (1 + (margemFormacao / 100));
-                const divisorDesconto = Math.max(0.01, 1 - (descPerc / 100));
-                
-                const pVitrine = descPerc > 0 ? (valorAlvo / divisorDesconto) : valorAlvo;
-                const pFinal = valorAlvo;
-
-                const valorDespesasReaisCheio = pVitrine * (despPerc / 100);
-                const custoTotalOperacaoCheio = custoFixo + valorDespesasReaisCheio;
-                const lucroCheio = pVitrine - custoTotalOperacaoCheio;
-
-                const valorDespesasReais = pFinal * (despPerc / 100);
-                const custoTotalOperacao = custoFixo + valorDespesasReais;
-                const lucro = pFinal - custoTotalOperacao;
-                
-                const markup = custoFixo > 0 ? (pFinal / custoFixo) : 0;
-                const precoSugerido = custoFixo * 3;
-                
-                let corMarkupBg = 'bg-red-100';
-                let corMarkupText = 'text-red-700';
-                let corMarkupBorder = 'border-red-200';
-                
-                if (markup >= 3) {
-                    corMarkupBg = 'bg-emerald-100';
-                    corMarkupText = 'text-emerald-700';
-                    corMarkupBorder = 'border-emerald-200';
-                } else if (markup >= 2) {
-                    corMarkupBg = 'bg-yellow-100';
-                    corMarkupText = 'text-yellow-700';
-                    corMarkupBorder = 'border-yellow-200';
-                }
-                
-                let corLucroText = lucro < 0 ? 'text-red-600' : 'text-emerald-600';
-                let corLucroCheioText = lucroCheio < 0 ? 'text-red-500' : 'text-emerald-500';
+                const pricing = window.calcularPricing(p);
+                const mcFinal = pricing.precoFinal - pricing.custoTotal;
+                const mcCheio = pricing.precoCheio - pricing.custoTotal;
                 
                 let vendasDesteProduto = window.dbVendas.filter(v => v.pid === p.id);
                 let ultimaVendaStr = null;
@@ -1369,15 +1293,29 @@
                 const isLowStock = parseInt(p.estoque) <= 3 && !p.isDraft;
 
                 const div = document.createElement('div');
-                div.className = `bg-white p-5 rounded-3xl border border-slate-100 shadow-sm ${p.isDraft ? 'is-draft' : ''} ${isLowStock || isPerecendo ? 'alert-low-stock' : ''}`;
+                div.className = `bg-white p-5 rounded-3xl border border-slate-100 shadow-sm ${p.isDraft ? 'is-draft' : ''} ${isLowStock || isPerecendo ? 'alert-low-stock' : ''} mb-4`;
                 
                 let footerHtml = p.isDraft ? `
-                    <button type="button" onclick="window.salvarNovoItemNoEstoque('${p.id}')" class="flex-1 bg-brand-600 text-white font-bold py-3 rounded-xl shadow-md flex justify-center items-center gap-2 active:scale-95 transition">
+                    <button type="button" onclick="window.salvarNovoItemNoEstoque('${p.id}')" class="w-full bg-brand-600 text-white font-bold py-3 rounded-xl shadow-md flex justify-center items-center gap-2 active:scale-95 transition">
                         <i class="fas fa-check-circle"></i> Confirmar Cadastro
                     </button>
                 ` : `
-                    <button type="button" onclick="window.abrirModalAddCarrinho('${p.id}', 'cheio')" class="flex-1 bg-brand-800 text-white font-bold py-3 rounded-xl shadow-md flex justify-center items-center gap-1 active:scale-95 text-[11px] sm:text-sm"><i class="fas fa-tag"></i> Pedido (Cheio)</button>
-                    <button type="button" onclick="window.abrirModalAddCarrinho('${p.id}', 'desc')" class="flex-1 bg-white border border-brand-200 text-brand-800 font-bold py-3 rounded-xl flex justify-center items-center gap-1 active:scale-95 text-[11px] sm:text-sm"><i class="fas fa-percent"></i> Pedido (Desc.)</button>
+                    <div id="box-btn-duplo-${p.id}" class="grid grid-cols-2 gap-2 w-full ${pricing.desconto > 0 ? '' : 'hidden-screen'}">
+                        <button type="button" id="btn-cheio-${p.id}" onclick="window.abrirModalAddCarrinho('${p.id}', 'cheio')" class="bg-slate-200 text-slate-700 font-bold py-2 rounded-xl shadow-sm active:scale-95 transition text-[10px] sm:text-xs text-center leading-tight flex flex-col justify-center items-center gap-1">
+                            <span>Add Cheio (${window.fmtMoeda(pricing.precoCheio)})</span>
+                            <span class="text-[9px] font-bold text-slate-500 bg-white/60 px-2 py-0.5 rounded border border-slate-300/50 w-full text-center">MC: ${window.fmtMoeda(mcCheio)}</span>
+                        </button>
+                        <button type="button" id="btn-desc-${p.id}" onclick="window.abrirModalAddCarrinho('${p.id}', 'desconto')" class="bg-brand-600 text-white font-bold py-2 rounded-xl shadow-md active:scale-95 transition text-[10px] sm:text-xs text-center leading-tight flex flex-col justify-center items-center gap-1">
+                            <span>Add c/ Desc (${window.fmtMoeda(pricing.precoFinal)})</span>
+                            <span class="text-[9px] font-bold text-brand-100 bg-black/10 px-2 py-0.5 rounded w-full text-center">MC: ${window.fmtMoeda(mcFinal)}</span>
+                        </button>
+                    </div>
+                    <div id="box-btn-unico-${p.id}" class="w-full ${pricing.desconto > 0 ? 'hidden-screen' : ''}">
+                        <button type="button" id="btn-unico-${p.id}" onclick="window.abrirModalAddCarrinho('${p.id}', 'desconto')" class="w-full bg-brand-800 text-white font-bold py-2 rounded-xl shadow-md flex flex-col justify-center items-center gap-1 active:scale-95 transition text-[10px] sm:text-xs leading-tight">
+                            <span><i class="fas fa-cart-plus"></i> Adicionar (${window.fmtMoeda(pricing.precoFinal)})</span>
+                            <span class="text-[9px] font-bold text-brand-200 bg-black/20 px-2 py-0.5 rounded">MC: ${window.fmtMoeda(mcFinal)}</span>
+                        </button>
+                    </div>
                 `;
 
                 let importarFichaHtml = '';
@@ -1400,84 +1338,80 @@
                 }
 
                 div.innerHTML = `
-                    ${importarFichaHtml}
                     <div class="flex justify-between items-start border-b border-slate-50 pb-3 mb-3">
                         <div class="w-full">
                             <span class="text-[10px] font-bold text-slate-400 uppercase flex items-center mb-1 tracking-widest">
                                 ${p.isDraft ? '<span class="text-accent-500 mr-2">[NOVO - PREENCHA]</span>' : 'Produto'}
                                 ${isPerecendo ? '<span class="text-red-500 ml-2 animate-pulse font-black" title="Parado há mais de 48h!"><i class="fas fa-skull-crossbones"></i> Validade Próxima?</span>' : (isLowStock ? '<span class="text-orange-500 ml-2 font-black"><i class="fas fa-exclamation-circle"></i> Estoque Baixo</span>' : '')}
                             </span>
-                            <input type="text" value="${p.nome}" onchange="window.updateProd('${p.id}', 'nome', this.value)" class="w-full bg-transparent font-serif font-bold text-lg text-brand-900 border-none p-0 outline-none" placeholder="Ex: Bolo Red Velvet Inteiro">
+                            <input type="text" value="${p.nome}" onchange="window.updateProd('${p.id}', 'nome', this.value)" class="w-full bg-transparent font-serif font-bold text-xl text-brand-900 border-none p-0 outline-none" placeholder="Ex: Bolo Red Velvet Inteiro">
                         </div>
                         <button type="button" onclick="window.deleteProd('${p.id}')" class="text-slate-200 hover:text-red-500 p-2 ml-2 transition"><i class="fas fa-trash"></i></button>
                     </div>
                     
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-3">
-                        <div class="col-span-2 sm:col-span-1 bg-brand-50 p-2 rounded-2xl flex flex-col items-center justify-center border border-brand-100">
-                            <span class="text-[9px] font-bold text-brand-800 uppercase tracking-wider mb-1">Em Estoque</span>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="window.modEstoque('${p.id}', -1)" class="w-6 h-6 bg-white rounded-full border border-brand-200 text-brand-600 text-xs shadow-sm flex items-center justify-center">-</button>
-                                <span class="font-black text-xl text-brand-900 estoque-numero" id="estoque-${p.id}">${p.estoque}</span>
-                                <button type="button" onclick="window.modEstoque('${p.id}', 1)" class="w-6 h-6 bg-brand-600 text-white rounded-full text-xs shadow-sm flex items-center justify-center">+</button>
+                    ${importarFichaHtml}
+
+                    <div class="bg-slate-50 border border-slate-100 p-4 rounded-2xl mb-4 shadow-inner">
+                        <p class="text-[10px] font-bold text-brand-700 uppercase tracking-widest mb-3 flex items-center gap-1"><i class="fas fa-calculator text-brand-500"></i> Tabela de Precificação</p>
+                        
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3 pb-3 border-b border-slate-200">
+                            <div class="flex flex-col">
+                                <span class="text-[9px] font-bold text-slate-500 uppercase mb-1">Custo Base (R$)</span>
+                                <input type="number" step="0.01" value="${p.custo}" oninput="window.updateProd('${p.id}', 'custo', this.value)" class="bg-white border border-slate-200 rounded-lg p-2 text-sm font-bold text-slate-700 outline-none focus:border-brand-500 transition">
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[9px] font-bold text-slate-500 uppercase mb-1">Custo Var. (R$)</span>
+                                <input type="number" step="0.01" value="${p.custoVariavel || 0}" oninput="window.updateProd('${p.id}', 'custoVariavel', this.value)" class="bg-white border border-slate-200 rounded-lg p-2 text-sm font-bold text-slate-700 outline-none focus:border-brand-500 transition">
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[9px] font-bold text-slate-500 uppercase mb-1">Taxas Var. (%)</span>
+                                <input type="number" step="0.01" value="${p.taxasVariaveis || 0}" oninput="window.updateProd('${p.id}', 'taxasVariaveis', this.value)" class="bg-white border border-slate-200 rounded-lg p-2 text-sm font-bold text-slate-700 outline-none focus:border-brand-500 transition">
+                            </div>
+                            <div class="flex flex-col justify-end pb-1">
+                                <span class="text-[9px] font-bold text-slate-400 uppercase mb-1">Custo Total (Real)</span>
+                                <span class="text-sm font-black text-slate-600" id="custo-total-${p.id}">${window.fmtMoeda(pricing.custoTotal)}</span>
                             </div>
                         </div>
-                        <div class="bg-slate-50 border border-slate-100 p-2 rounded-2xl flex flex-col">
-                            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider" title="Custo dos Ingredientes">Custo Fixo</span>
-                            <input type="number" value="${p.custo}" oninput="window.updateProd('${p.id}', 'custo', this.value)" placeholder="0.00" class="bg-transparent border-none font-bold text-lg text-slate-700 p-0 outline-none mt-auto">
-                        </div>
-                        <div class="bg-slate-50 border border-slate-100 p-2 rounded-2xl flex flex-col relative">
-                            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider" title="Margem adicionada ao custo">Margem (%)</span>
-                            <input type="number" value="${p.margem}" oninput="window.updateProd('${p.id}', 'margem', this.value)" placeholder="0" class="bg-transparent border-none font-bold text-lg text-slate-700 p-0 outline-none mt-auto w-full pr-4">
-                            <i class="fas fa-percentage absolute right-2 bottom-3 text-slate-400 opacity-50 text-sm"></i>
-                        </div>
-                        <div class="bg-slate-50 border border-slate-100 p-2 rounded-2xl flex flex-col relative group">
-                            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider" title="Despesa calculada sobre o preço de venda">Despesas (%)</span>
-                            <input type="number" value="${p.custosVariaveis || ''}" oninput="window.updateProd('${p.id}', 'custosVariaveis', this.value)" placeholder="0%" class="bg-transparent border-none font-bold text-lg text-accent-500 p-0 outline-none mt-auto w-full pr-4">
-                            <i class="fas fa-percentage absolute right-2 bottom-3 text-accent-500 opacity-50 text-sm"></i>
-                        </div>
-                        <div class="bg-slate-50 border border-slate-100 p-2 rounded-2xl flex flex-col relative">
-                            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Desc. (%)</span>
-                            <input type="number" value="${p.desconto}" oninput="window.updateProd('${p.id}', 'desconto', this.value)" placeholder="0" class="bg-transparent border-none font-bold text-lg text-slate-700 p-0 outline-none mt-auto w-full pr-4">
-                            <i class="fas fa-percentage absolute right-2 bottom-3 text-slate-400 opacity-50 text-sm"></i>
-                        </div>
-                    </div>
 
-                    <div class="grid grid-cols-2 gap-2 bg-brand-900 p-3 rounded-2xl mb-1 shadow-inner relative overflow-hidden">
-                        <i class="fas fa-tag absolute right-2 bottom-2 text-4xl text-white/5"></i>
-                        <div>
-                            <p class="text-[9px] text-brand-200 uppercase tracking-wider font-bold relative z-10">Valor Cheio</p>
-                            <p class="font-black text-white text-lg relative z-10" id="vitrine-${p.id}">${window.fmtMoeda(pVitrine)}</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                            <div class="flex flex-col">
+                                <span class="text-[9px] font-bold text-slate-500 uppercase mb-1">Margem Desejada (%)</span>
+                                <input type="number" step="0.01" value="${p.margem || 50}" oninput="window.updateProd('${p.id}', 'margem', this.value)" class="bg-white border border-slate-200 rounded-lg p-2 text-sm font-bold text-slate-700 outline-none focus:border-brand-500 transition">
+                            </div>
+                            <div class="flex flex-col justify-end pb-1 hidden sm:flex">
+                                <span class="text-[9px] font-bold text-slate-400 uppercase mb-1">Markup Divisor</span>
+                                <span class="text-sm font-black text-slate-600" id="markup-${p.id}">${pricing.markup.toFixed(2)}x</span>
+                            </div>
+                            <div class="flex flex-col justify-end pb-1 col-span-2">
+                                <span class="text-[9px] font-bold text-brand-600 uppercase mb-1">Valor Sugerido (Pela Tabela)</span>
+                                <span class="text-sm font-black text-brand-700" id="valor-sugerido-${p.id}">${window.fmtMoeda(pricing.valorSugerido)}</span>
+                            </div>
                         </div>
-                        <div class="text-right">
-                            <p class="text-[9px] text-brand-200 uppercase tracking-wider font-bold relative z-10">Com Desconto</p>
-                            <p class="font-bold text-accent-400 text-lg relative z-10" id="final-${p.id}">${window.fmtMoeda(pFinal)}</p>
+
+                        <div class="grid grid-cols-2 gap-3 mt-2 bg-brand-100/50 p-3 rounded-xl border border-brand-200">
+                            <div class="flex flex-col">
+                                <span class="text-[9px] font-bold text-brand-800 uppercase mb-1">Valor Final Desejado (R$)</span>
+                                <input type="number" step="0.01" value="${p.precoFinal || pricing.valorSugerido.toFixed(2)}" oninput="window.updateProd('${p.id}', 'precoFinal', this.value)" class="bg-white border border-brand-300 rounded-lg p-2 text-sm font-bold text-brand-900 outline-none focus:ring-2 focus:ring-brand-500 transition">
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[9px] font-bold text-accent-700 uppercase mb-1">Desconto de Vitrine (%)</span>
+                                <input type="number" step="0.01" value="${p.desconto || 0}" oninput="window.updateProd('${p.id}', 'desconto', this.value)" class="bg-white border border-accent-300 rounded-lg p-2 text-sm font-bold text-accent-700 outline-none focus:ring-2 focus:ring-accent-500 transition">
+                            </div>
                         </div>
                     </div>
                     
-                    <div class="border border-slate-200 pt-3 pb-2 mt-3 px-3 bg-white rounded-2xl shadow-sm">
-                        <div class="flex justify-between items-start mb-2">
-                            <div>
-                                <p class="text-[9px] text-slate-400 uppercase font-bold tracking-widest mb-0.5">Lucro (Venda Cheia)</p>
-                                <span id="lucro-cheio-${p.id}" class="${corLucroCheioText} font-bold text-sm block mb-1">${window.fmtMoeda(lucroCheio)}</span>
-                                
-                                <p class="text-[10px] text-brand-800 uppercase font-bold tracking-widest mb-0.5">Lucro (C/ Desconto)</p>
-                                <span id="lucro-${p.id}" class="${corLucroText} font-black text-xl">${window.fmtMoeda(lucro)}</span>
-                            </div>
-                            <div class="text-right flex flex-col items-end">
-                                <p class="text-[10px] text-slate-400 uppercase font-bold mb-1 tracking-widest">Markup</p>
-                                <span id="markup-${p.id}" class="px-3 py-1 rounded-lg text-sm font-black border transition-colors ${corMarkupBg} ${corMarkupText} ${corMarkupBorder}">
-                                    ${markup.toFixed(2)}x
-                                </span>
+                    <div class="flex items-center gap-3 mt-4">
+                        <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 flex flex-col items-center gap-1 w-auto min-w-[100px]">
+                            <span class="text-[9px] font-bold text-slate-600 uppercase tracking-wider">Estoque</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="window.modEstoque('${p.id}', -1)" class="w-7 h-7 bg-white rounded-full border border-slate-300 text-slate-600 font-bold shadow-sm flex items-center justify-center hover:bg-slate-100">-</button>
+                                <span class="font-black text-lg text-slate-800 estoque-numero" id="estoque-${p.id}">${p.estoque}</span>
+                                <button type="button" onclick="window.modEstoque('${p.id}', 1)" class="w-7 h-7 bg-brand-600 text-white rounded-full font-bold shadow-sm flex items-center justify-center hover:bg-brand-700">+</button>
                             </div>
                         </div>
-                        <div class="flex justify-between items-center border-t border-slate-100 pt-2 mt-1">
-                            <p class="text-[10px] text-slate-500 font-bold tracking-wide uppercase"><i class="fas fa-lightbulb text-accent-500 mr-1"></i> Preço Seguro (Custo x3):</p>
-                            <p id="sugerido-${p.id}" class="text-sm font-black text-accent-600">${window.fmtMoeda(precoSugerido)}</p>
+                        <div class="flex-1 flex flex-col justify-center">
+                            ${footerHtml}
                         </div>
-                    </div>
-
-                    <div class="mt-4 border-t border-slate-50 pt-3 flex gap-2">
-                        ${footerHtml}
                     </div>
                 `;
                 list.appendChild(div);
@@ -1485,7 +1419,20 @@
         };
 
         window.adicionarProduto = function() { 
-            window.dbProdutos.push({ id: window.guid(), categoria: window.currentCat, nome: '', estoque: '0', custo: '', custosVariaveis: '', margem: '', desconto: '0', dataCadastro: new Date().toISOString(), isDraft: true }); 
+            window.dbProdutos.push({ 
+                id: window.guid(), 
+                categoria: window.currentCat, 
+                nome: '', 
+                estoque: '0', 
+                custo: '0', 
+                custoVariavel: '0',
+                taxasVariaveis: '0',
+                margem: '50',
+                precoFinal: '',
+                desconto: '0',
+                dataCadastro: new Date().toISOString(), 
+                isDraft: true 
+            }); 
             window.renderProdutos(); 
             window.scrollTo({ top: 0, behavior: 'smooth' }); 
         };
@@ -1517,9 +1464,14 @@
         window.salvarNovoItemNoEstoque = function(id) { 
             const p = window.dbProdutos.find(x => x.id === id); 
             if (!p.nome || p.nome.toString().trim() === '') return alert("Por favor, digite o NOME do produto."); 
-            if (!p.custo || parseFloat(p.custo) <= 0) return alert("Por favor, insira um CUSTO válido (maior que zero).");
+            if (!p.custo || parseFloat(p.custo) < 0) return alert("Por favor, insira um CUSTO válido.");
             if (!p.estoque || parseInt(p.estoque) <= 0) return alert("Por favor, informe a QUANTIDADE em estoque (deve ser maior que zero).");
-            if (!p.margem || p.margem.toString().trim() === '' || isNaN(parseFloat(p.margem))) { p.margem = '0'; }
+            
+            // Garantir que não há campos vazios na hora de salvar
+            if (isNaN(parseFloat(p.precoFinal)) || p.precoFinal === '') {
+                p.precoFinal = window.calcularPricing(p).valorSugerido.toString();
+            }
+            if (isNaN(parseFloat(p.desconto)) || p.desconto === '') p.desconto = '0';
             
             window.openModalConfirm("Confirmar Cadastro?", `Salvar "${p.nome}" no estoque?`, () => { 
                 delete p.isDraft; 
@@ -1535,8 +1487,45 @@
                 window.dbProdutos[idx][field] = val; 
                 if (!window.dbProdutos[idx].isDraft) window.saveDB(); 
                 
-                // Recalcula visualmente sem a necessidade de recarregar tudo
-                window.recalcularCardProduto(id);
+                if (['custo', 'custoVariavel', 'taxasVariaveis', 'margem', 'precoFinal', 'desconto'].includes(field)) {
+                    const p = window.dbProdutos[idx];
+                    const pricing = window.calcularPricing(p);
+                    const mcFinal = pricing.precoFinal - pricing.custoTotal;
+                    const mcCheio = pricing.precoCheio - pricing.custoTotal;
+                    
+                    // Atualiza a interface gráfica em tempo real sem perder o foco no input
+                    const elCustoTotal = document.getElementById(`custo-total-${id}`);
+                    if(elCustoTotal) elCustoTotal.textContent = window.fmtMoeda(pricing.custoTotal);
+                    
+                    const elMarkup = document.getElementById(`markup-${id}`);
+                    if(elMarkup) elMarkup.textContent = pricing.markup.toFixed(2) + 'x';
+                    
+                    const elSugerido = document.getElementById(`valor-sugerido-${id}`);
+                    if(elSugerido) elSugerido.textContent = window.fmtMoeda(pricing.valorSugerido);
+
+                    // Atualiza os botões dinâmicos de venda com a Margem de Contribuição embutida
+                    const btnCheio = document.getElementById(`btn-cheio-${id}`);
+                    if (btnCheio) btnCheio.innerHTML = `<span>Add Cheio (${window.fmtMoeda(pricing.precoCheio)})</span><span class="text-[9px] font-bold text-slate-500 bg-white/60 px-2 py-0.5 rounded border border-slate-300/50 w-full text-center">MC: ${window.fmtMoeda(mcCheio)}</span>`;
+                    
+                    const btnDesc = document.getElementById(`btn-desc-${id}`);
+                    if (btnDesc) btnDesc.innerHTML = `<span>Add c/ Desc (${window.fmtMoeda(pricing.precoFinal)})</span><span class="text-[9px] font-bold text-brand-100 bg-black/10 px-2 py-0.5 rounded w-full text-center">MC: ${window.fmtMoeda(mcFinal)}</span>`;
+
+                    const btnUnico = document.getElementById(`btn-unico-${id}`);
+                    if (btnUnico) btnUnico.innerHTML = `<div class="flex items-center gap-2"><i class="fas fa-cart-plus"></i> Adicionar (${window.fmtMoeda(pricing.precoFinal)})</div><span class="text-[10px] font-normal text-brand-200">Margem de Contribuição: ${window.fmtMoeda(mcFinal)}</span>`;
+
+                    // Altera a visibilidade dos botões dependendo se tem desconto
+                    const boxDuplo = document.getElementById(`box-btn-duplo-${id}`);
+                    const boxUnico = document.getElementById(`box-btn-unico-${id}`);
+                    if(boxDuplo && boxUnico) {
+                        if (pricing.desconto > 0) {
+                            boxDuplo.classList.remove('hidden-screen');
+                            boxUnico.classList.add('hidden-screen');
+                        } else {
+                            boxDuplo.classList.add('hidden-screen');
+                            boxUnico.classList.remove('hidden-screen');
+                        }
+                    }
+                }
             } 
         };
         
@@ -1670,9 +1659,16 @@
             if (!p || parseInt(p.estoque) <= 0) return alert("Ops! Acabou o estoque deste item.");
             window.tempMaxEstoque = parseInt(p.estoque) - window.carrinho.filter(x => x.pid === pid).reduce((sum, i) => sum + i.qtde, 0);
             if(window.tempMaxEstoque <= 0) return alert("Quantidade máxima já adicionada ao pedido!");
-            window.tempAddPid = pid; window.tempAddTipo = tipoPreco;
+            
+            window.tempAddPid = pid; 
+            window.tempAddTipo = tipoPreco || 'desconto';
+            
+            const pricing = window.calcularPricing(p);
+            const precoUsado = window.tempAddTipo === 'cheio' ? pricing.precoCheio : pricing.precoFinal;
+            const labelTipo = window.tempAddTipo === 'cheio' ? 'Vendendo a Preço Cheio' : 'Vendendo com Desconto';
+
             document.getElementById('add-cart-pnome').textContent = p.nome || 'Produto';
-            document.getElementById('add-cart-ptipo').textContent = tipoPreco === 'cheio' ? 'Preço Cheio' : 'Com Desconto';
+            document.getElementById('add-cart-ptipo').textContent = `${labelTipo}: ${window.fmtMoeda(precoUsado)}`;
             document.getElementById('add-cart-qtd').value = 1;
             document.getElementById('modal-add-carrinho').classList.remove('hidden-screen');
         };
@@ -1687,49 +1683,53 @@
         window.fecharModalAddCarrinho = function() { document.getElementById('modal-add-carrinho').classList.add('hidden-screen'); };
         window.atualizarBadgeCarrinho = function() { const total = window.carrinho.reduce((acc, i) => acc + i.qtde, 0); document.getElementById('fab-cart').classList.toggle('hidden-screen', total === 0); document.getElementById('cart-badge').textContent = total; };
 
-        // ADAPTAÇÃO DO CARRINHO PARA O PREÇO FIXADO
         window.calcularItemCarrinho = function(item) {
             const p = window.dbProdutos.find(x => x.id === item.pid);
-            const custoFixo = parseFloat(p.custo) || 0; 
-            const despPerc = parseFloat(p.custosVariaveis) || 0;
-            const margemFormacao = parseFloat(p.margem) || 0; 
-            const descPerc = parseFloat(p.desconto) || 0;
+            const pricing = window.calcularPricing(p);
             
-            const valorAlvo = custoFixo * (1 + (margemFormacao / 100));
-            const divisorDesconto = Math.max(0.01, 1 - (descPerc / 100));
+            // Verifica qual botão foi clicado (cheio ou desconto) para cobrar o preço correto
+            const precoUnidade = item.tipo === 'cheio' ? pricing.precoCheio : pricing.precoFinal;
             
-            const pVitrine = descPerc > 0 ? (valorAlvo / divisorDesconto) : valorAlvo;
-            const pFinal = valorAlvo;
-            const unit = item.tipo === 'cheio' ? pVitrine : pFinal;
-            
-            const valorDespesasReais = unit * (despPerc / 100);
-            const custoTotalUnidadeDaVenda = custoFixo + valorDespesasReais;
-            
-            return { nome: p.nome, valorTotal: unit * item.qtde, custoUnit: custoTotalUnidadeDaVenda };
+            return { 
+                nome: p.nome + (item.tipo === 'cheio' && pricing.desconto > 0 ? ' (Val. Cheio)' : ''), 
+                valorTotal: precoUnidade * item.qtde, 
+                custoUnit: pricing.custoTotal,
+                mcTotal: (precoUnidade - pricing.custoTotal) * item.qtde
+            };
         };
 
         window.abrirCarrinho = function() {
-            const lista = document.getElementById('lista-carrinho'); lista.innerHTML = ''; let total = 0;
+            const lista = document.getElementById('lista-carrinho'); lista.innerHTML = ''; 
+            let total = 0; let totalMC = 0;
             window.carrinho.forEach((item, index) => {
-                const info = window.calcularItemCarrinho(item); total += info.valorTotal;
-                lista.innerHTML += `<div class="bg-slate-50 p-4 rounded-2xl flex justify-between items-center border border-slate-100"><div><p class="font-bold text-sm text-slate-800">${item.qtde}x ${info.nome}</p><p class="text-[10px] uppercase text-brand-600">${item.tipo}</p></div><div class="text-right"><p class="font-black text-brand-600">${window.fmtMoeda(info.valorTotal)}</p><button type="button" onclick="window.removerDoCarrinho(${index})" class="text-slate-400 hover:text-red-500 text-xs mt-1 transition">Remover</button></div></div>`;
+                const info = window.calcularItemCarrinho(item); 
+                total += info.valorTotal;
+                totalMC += info.mcTotal;
+                lista.innerHTML += `<div class="bg-slate-50 p-4 rounded-2xl flex justify-between items-center border border-slate-100"><div><p class="font-bold text-sm text-slate-800">${item.qtde}x ${info.nome}</p><p class="text-[9px] text-brand-600 font-bold mt-0.5">MC: ${window.fmtMoeda(info.mcTotal)}</p></div><div class="text-right"><p class="font-black text-brand-600">${window.fmtMoeda(info.valorTotal)}</p><button type="button" onclick="window.removerDoCarrinho(${index})" class="text-slate-400 hover:text-red-500 text-xs mt-1 transition">Remover</button></div></div>`;
             });
-            document.getElementById('carrinho-total').textContent = window.fmtMoeda(total); document.getElementById('modal-carrinho').classList.remove('hidden-screen');
+            document.getElementById('carrinho-total').textContent = window.fmtMoeda(total); 
+            document.getElementById('carrinho-mc').textContent = window.fmtMoeda(totalMC);
+            document.getElementById('modal-carrinho').classList.remove('hidden-screen');
         };
         window.removerDoCarrinho = function(i) { window.carrinho.splice(i, 1); window.atualizarBadgeCarrinho(); window.abrirCarrinho(); };
         window.fecharCarrinho = function() { document.getElementById('modal-carrinho').classList.add('hidden-screen'); };
 
         window.iniciarCheckout = function() {
             if(window.carrinho.length === 0) return;
-            let totalLucroAtual = 0;
-            window.totalCheckoutAtual = window.carrinho.reduce((sum, item) => {
-                const info = window.calcularItemCarrinho(item);
-                totalLucroAtual += info.valorTotal - (info.custoUnit * item.qtde);
-                return sum + info.valorTotal;
-            }, 0);
             
+            let totalCheckout = 0;
+            let totalMcCheckout = 0;
+            
+            window.carrinho.forEach(item => {
+                const info = window.calcularItemCarrinho(item);
+                totalCheckout += info.valorTotal;
+                totalMcCheckout += info.mcTotal;
+            });
+            
+            window.totalCheckoutAtual = totalCheckout;
             document.getElementById('checkout-total-pgto').textContent = window.fmtMoeda(window.totalCheckoutAtual);
-            document.getElementById('checkout-lucro-pgto').textContent = window.fmtMoeda(totalLucroAtual);
+            document.getElementById('checkout-mc-pgto').textContent = window.fmtMoeda(totalMcCheckout);
+            
             document.getElementById('checkout-sel-cliente').innerHTML = window.dbClientes.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
             
             document.getElementById('checkout-metodo-pgto').value = 'PIX';
@@ -1840,10 +1840,16 @@
                 const info = window.calcularItemCarrinho(item); 
                 const valorComJ = info.valorTotal * multiplicador;
                 
-                // Lucro base blindado contra juros repassados (o juros vai pra máquina, não pro seu bolso)
-                const lucroRealDaVenda = info.valorTotal - (info.custoUnit * item.qtde);
-                
-                window.dbVendas.push({ id: window.guid(), idCompra: idC, pid: item.pid, pnome: info.nome, qtde: item.qtde, valor: valorComJ, lucro: lucroRealDaVenda, metodo: met, canal: can, data: dataIso, status: 'pago' });
+                // O Lucro Real abate corretamente os Custo Totais da planilha (Custo + Taxas Variaveis do Custo)
+                const precoUnidadeRealPago = (info.valorTotal * multiplicador) / item.qtde;
+                const lucroRealTotal = (precoUnidadeRealPago - info.custoUnit) * item.qtde;
+
+                window.dbVendas.push({ 
+                    id: window.guid(), idCompra: idC, pid: item.pid, pnome: info.nome, qtde: item.qtde, 
+                    valor: valorComJ, 
+                    lucro: lucroRealTotal, 
+                    metodo: met, canal: can, data: dataIso, status: 'pago' 
+                });
                 
                 const idx = window.dbProdutos.findIndex(p => p.id === item.pid);
                 if (idx > -1) window.dbProdutos[idx].estoque = Math.max(0, (parseInt(window.dbProdutos[idx].estoque) || 0) - item.qtde).toString();
@@ -1854,7 +1860,7 @@
             window.atualizarBadgeCarrinho(); 
             document.getElementById('modal-checkout-pgto').classList.add('hidden-screen'); 
             
-            // ATUALIZAÇÃO IMEDIATA DA VITRINE
+            // ATUALIZAÇÃO IMEDIATA DA VITRINE E GRÁFICOS APÓS VENDA
             window.renderInteligenciaEstoque();
             if(!document.getElementById('tela-produtos').classList.contains('hidden-screen')){
                 window.renderProdutos();
@@ -2131,7 +2137,7 @@
         };
         
         window.fecharModalGerenciarParcelas = function() { 
-            window.filtroClienteIdAtual = null; // Reseta o filtro ao fechar
+            window.filtroClienteIdAtual = null; 
             document.getElementById('modal-gerenciar-parcelas').classList.add('hidden-screen'); 
         };
         
@@ -2145,9 +2151,7 @@
         window.abrirResumoEstoque = function() { 
             const { totalValorEstoque } = window.analisarEstoqueInteligente(); 
             let totalPecas = window.dbProdutos.reduce((a, b) => a + (parseInt(b.estoque) || 0), 0); 
-            // O custo investido no estoque é apenas do Custo Fixo (o estoque físico não paga taxa variável de venda ainda)
-            let custoTotal = window.dbProdutos.reduce((a, b) => a + ((parseFloat(b.custo) || 0) * (parseInt(b.estoque) || 0)), 0); 
-            
+            let custoTotal = window.dbProdutos.reduce((a, b) => a + ((window.calcularPricing(b).custoTotal) * (parseInt(b.estoque) || 0)), 0); 
             document.getElementById('resumo-estoque-pecas').textContent = totalPecas; 
             document.getElementById('resumo-estoque-custo').textContent = window.fmtMoeda(custoTotal); 
             document.getElementById('resumo-estoque-venda').textContent = window.fmtMoeda(totalValorEstoque); 
